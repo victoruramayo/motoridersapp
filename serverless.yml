@@ -1,0 +1,17 @@
+service: moto-riders-api
+
+plugins:
+  - serverless-offline
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  region: mx-central-1
+
+functions:
+  api:
+    handler: dist/main.handler
+    events:
+      - http:
+          method: any
+          path: /{any+}
