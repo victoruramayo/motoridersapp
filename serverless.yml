@@ -1,12 +1,26 @@
 service: moto-riders-api
 
 plugins:
+  - serverless-dynamodb
   - serverless-offline
 
 provider:
   name: aws
   runtime: nodejs22.x
   region: mx-central-1
+  environment:
+    DYNAMODB_TABLE: customers
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:PutItem
+            - dynamodb:GetItem
+            - dynamodb:UpdateItem
+            - dynamodb:DeleteItem
+            - dynamodb:Scan
+          Resource: !GetAtt CustomersTable.Arn
 
 functions:
   api:
@@ -15,3 +29,28 @@ functions:
       - http:
           method: any
           path: /{any+}
+
+resources:
+  Resources:
+    CustomersTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:provider.environment.DYNAMODB_TABLE}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: id
+            AttributeType: S
+        KeySchema:
+          - AttributeName: id
+            KeyType: HASH
+
+custom:
+  serverless-offline:
+    httpPort: 3000
+  dynamodb:
+    stages:
+      - dev
+    start:
+      port: 8000
+      inMemory: true
+      migrate: true
