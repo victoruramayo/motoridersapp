@@ -10,13 +10,20 @@ export class CustomerDynamoDBRepository implements CustomerRepository {
   private readonly tableName = 'customers';
 
   constructor() {
+    const isOffline = process.env.IS_OFFLINE === 'true';
+
     const client = new DynamoDBClient({
-      region: 'us-east-1', // región válida aunque sea local
-      endpoint: 'http://localhost:8000',
-      credentials: {
-        accessKeyId: 'DEFAULTACCESSKEY',
-        secretAccessKey: 'DEFAULTSECRETKEY',
-      },
+      region: process.env.AWS_REGION || 'us-east-1',
+      endpoint: isOffline
+        ? process.env.DYNAMODB_ENDPOINT || 'http://localhost:8000'
+        : undefined,
+      credentials: isOffline
+        ? {
+            accessKeyId: process.env.AWS_ACCESS_KEY_ID || 'DEFAULTACCESSKEY',
+            secretAccessKey:
+              process.env.AWS_SECRET_ACCESS_KEY || 'DEFAULTSECRETKEY',
+          }
+        : undefined,
     });
 
     this.docClient = DynamoDBDocumentClient.from(client, {

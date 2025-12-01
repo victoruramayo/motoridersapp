@@ -7,9 +7,13 @@ plugins:
 provider:
   name: aws
   runtime: nodejs22.x
-  region: mx-central-1
+  region: ${env:AWS_REGION, 'mx-central-1'}
   environment:
-    DYNAMODB_TABLE: customers
+    NODE_ENV: ${env:NODE_ENV, 'development'}
+    DYNAMODB_TABLE: ${env:DYNAMODB_TABLE, 'customers'}
+    DYNAMODB_ENDPOINT: ${env:DYNAMODB_ENDPOINT, ''}
+    IS_OFFLINE: ${env:IS_OFFLINE, 'false'}
+    AWS_REGION: ${env:AWS_REGION, 'us-east-1'}
     AWS_ACCESS_KEY_ID: ${env:AWS_ACCESS_KEY_ID, 'DEFAULTACCESSKEY'}
     AWS_SECRET_ACCESS_KEY: ${env:AWS_SECRET_ACCESS_KEY, 'DEFAULTSECRETKEY'}
   iam:

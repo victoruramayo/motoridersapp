@@ -11,6 +11,7 @@ async function bootstrap(): Promise<Handler> {
   await app.init();
 
   const expressApp = app.getHttpAdapter().getInstance() as Express;
+  console.log(process.env);
   return serverlessExpress({ app: expressApp });
 }
 
