@@ -5,7 +5,6 @@ import { Phone } from '../value-objects/phone.vo';
 import { Address } from '../value-objects/address.vo';
 import { City } from '../value-objects/city.vo';
 import { PostalCode } from '../value-objects/postal-code.vo';
-import { Credit } from '../value-objects/credit.vo';
 
 export interface CreateCustomerProps {
   id: string;
@@ -16,7 +15,10 @@ export interface CreateCustomerProps {
   address: string;
   city: string;
   postalCode: string;
-  availableCredit: number;
+}
+
+export interface CustomerProps extends CreateCustomerProps {
+  hasAvailableCredit: boolean;
 }
 
 export class Customer {
@@ -28,7 +30,7 @@ export class Customer {
   readonly address: Address;
   readonly city: City;
   readonly postalCode: PostalCode;
-  readonly credit: Credit;
+  readonly hasAvailableCredit: boolean;
 
   private constructor(params: {
     id: CustomerId;
@@ -39,7 +41,7 @@ export class Customer {
     address: Address;
     city: City;
     postalCode: PostalCode;
-    credit: Credit;
+    hasAvailableCredit: boolean;
   }) {
     this.id = params.id;
     this.firstName = params.firstName;
@@ -49,7 +51,7 @@ export class Customer {
     this.address = params.address;
     this.city = params.city;
     this.postalCode = params.postalCode;
-    this.credit = params.credit;
+    this.hasAvailableCredit = params.hasAvailableCredit;
   }
 
   static create(params: {
@@ -61,12 +63,11 @@ export class Customer {
     address: Address;
     city: City;
     postalCode: PostalCode;
-    credit: Credit;
   }): Customer {
-    return new Customer(params);
+    return new Customer({ ...params, hasAvailableCredit: false });
   }
 
-  static fromPrimitives(data: CreateCustomerProps): Customer {
+  static fromPrimitives(data: Record<string, any>): Customer {
     return new Customer({
       id: CustomerId.fromString(data.id),
       firstName: new CustomerName(data.firstName, 'First name'),
@@ -76,14 +77,21 @@ export class Customer {
       address: new Address(data.address),
       city: new City(data.city),
       postalCode: new PostalCode(data.postalCode),
-      credit: new Credit(data.availableCredit),
+      hasAvailableCredit: !!data.hasAvailableCredit,
     });
   }
 
-  withAddedCredit(amount: number): Customer {
+  grantCredit(): Customer {
     return new Customer({
-      ...this,
-      credit: this.credit.add(amount),
+      id: this.id,
+      firstName: this.firstName,
+      lastName: this.lastName,
+      email: this.email,
+      phone: this.phone,
+      address: this.address,
+      city: this.city,
+      postalCode: this.postalCode,
+      hasAvailableCredit: true,
     });
   }
 
@@ -101,7 +109,7 @@ export class Customer {
       address: this.address.value,
       city: this.city.value,
       postalCode: this.postalCode.value,
-      availableCredit: this.credit.value,
+      hasAvailableCredit: this.hasAvailableCredit,
     };
   }
 }

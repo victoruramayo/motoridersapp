@@ -10,6 +10,8 @@ provider:
   region: mx-central-1
   environment:
     DYNAMODB_TABLE: customers
+    AWS_ACCESS_KEY_ID: ${env:AWS_ACCESS_KEY_ID, 'DEFAULTACCESSKEY'}
+    AWS_SECRET_ACCESS_KEY: ${env:AWS_SECRET_ACCESS_KEY, 'DEFAULTSECRETKEY'}
   iam:
     role:
       statements:
@@ -20,6 +22,7 @@ provider:
             - dynamodb:UpdateItem
             - dynamodb:DeleteItem
             - dynamodb:Scan
+            - dynamodb:Query
           Resource: !GetAtt CustomersTable.Arn
 
 functions:
@@ -51,6 +54,15 @@ custom:
     stages:
       - dev
     start:
+      docker: true
+      noStart: true
       port: 8000
       inMemory: true
       migrate: true
+      seed: true
+      convertEmptyValues: true
+    seed:
+      domain:
+        sources:
+          - table: ${self:provider.environment.DYNAMODB_TABLE}
+            sources: [./seed-data/customers.json]

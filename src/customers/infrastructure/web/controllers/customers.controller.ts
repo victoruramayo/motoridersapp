@@ -9,6 +9,7 @@ export class CustomersController {
 
   @Get()
   async findAll() {
-    return this.getAllCustomersUseCase.execute();
+    const customers = await this.getAllCustomersUseCase.execute();
+    return customers.map((customer) => customer.toPrimitives());
   }
 }
