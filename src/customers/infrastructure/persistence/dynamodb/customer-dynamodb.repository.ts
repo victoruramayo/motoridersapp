@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, ScanCommand } from '@aws-sdk/lib-dynamodb';
+import {
+  DynamoDBDocumentClient,
+  ScanCommand,
+  PutCommand,
+} from '@aws-sdk/lib-dynamodb';
 import { CustomerRepository } from '../../../domain/repositories/customer.repository.interface';
 import { Customer } from '../../../domain/entities/customer.entity';
 
@@ -39,5 +43,16 @@ export class CustomerDynamoDBRepository implements CustomerRepository {
     );
 
     return (result.Items || []).map((item) => Customer.fromPrimitives(item));
+  }
+
+  async save(customer: Customer): Promise<Customer> {
+    await this.docClient.send(
+      new PutCommand({
+        TableName: this.tableName,
+        Item: customer.toPrimitives(),
+      }),
+    );
+
+    return customer;
   }
 }

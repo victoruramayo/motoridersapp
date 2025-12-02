@@ -17,6 +17,7 @@ describe('GetAllCustomersUseCase', () => {
   beforeEach(() => {
     mockRepository = {
       findAll: jest.fn(),
+      save: jest.fn(),
     } as jest.Mocked<CustomerRepository>;
 
     useCase = new GetAllCustomersUseCase(mockRepository);
