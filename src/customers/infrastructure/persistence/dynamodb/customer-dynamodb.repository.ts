@@ -4,6 +4,7 @@ import {
   DynamoDBDocumentClient,
   ScanCommand,
   PutCommand,
+  GetCommand,
 } from '@aws-sdk/lib-dynamodb';
 import { CustomerRepository } from '../../../domain/repositories/customer.repository.interface';
 import { Customer } from '../../../domain/entities/customer.entity';
@@ -43,6 +44,21 @@ export class CustomerDynamoDBRepository implements CustomerRepository {
     );
 
     return (result.Items || []).map((item) => Customer.fromPrimitives(item));
+  }
+
+  async findById(id: string): Promise<Customer | null> {
+    const result = await this.docClient.send(
+      new GetCommand({
+        TableName: this.tableName,
+        Key: { id },
+      }),
+    );
+
+    if (!result.Item) {
+      return null;
+    }
+
+    return Customer.fromPrimitives(result.Item);
   }
 
   async save(customer: Customer): Promise<Customer> {

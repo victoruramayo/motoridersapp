@@ -9,6 +9,7 @@ describe('CreateCustomerUseCase', () => {
   beforeEach(() => {
     mockRepository = {
       findAll: jest.fn(),
+      findById: jest.fn(),
       save: jest
         .fn()
         .mockImplementation((customer) => Promise.resolve(customer)),
