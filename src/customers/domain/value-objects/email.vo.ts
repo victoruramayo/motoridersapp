@@ -1,3 +1,5 @@
+import { DomainValidationException } from '../exceptions/domain-validation.exception';
+
 export class Email {
   readonly value: string;
 
@@ -9,7 +11,7 @@ export class Email {
   private validate(value: string): void {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(value)) {
-      throw new Error('Invalid email format');
+      throw new DomainValidationException('Invalid email format');
     }
   }
 

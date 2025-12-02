@@ -1,3 +1,5 @@
+import { DomainValidationException } from '../exceptions/domain-validation.exception';
+
 export class CustomerName {
   private static readonly MIN_LENGTH = 2;
   private static readonly MAX_LENGTH = 50;
@@ -14,15 +16,15 @@ export class CustomerName {
 
   private validate(value: string): void {
     if (value.trim() === '') {
-      throw new Error(`${this.fieldName} is required`);
+      throw new DomainValidationException(`${this.fieldName} is required`);
     }
     if (value.length < CustomerName.MIN_LENGTH) {
-      throw new Error(
+      throw new DomainValidationException(
         `${this.fieldName} must be at least ${CustomerName.MIN_LENGTH} characters`,
       );
     }
     if (value.length > CustomerName.MAX_LENGTH) {
-      throw new Error(
+      throw new DomainValidationException(
         `${this.fieldName} must not exceed ${CustomerName.MAX_LENGTH} characters`,
       );
     }

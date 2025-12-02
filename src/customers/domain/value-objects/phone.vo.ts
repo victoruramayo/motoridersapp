@@ -1,3 +1,5 @@
+import { DomainValidationException } from '../exceptions/domain-validation.exception';
+
 export class Phone {
   readonly value: string;
 
@@ -8,7 +10,7 @@ export class Phone {
 
   private validate(value: string): void {
     if (value.trim() === '') {
-      throw new Error('Phone is required');
+      throw new DomainValidationException('Phone is required');
     }
   }
 

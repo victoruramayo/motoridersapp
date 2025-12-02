@@ -1,3 +1,5 @@
+import { DomainValidationException } from '../exceptions/domain-validation.exception';
+
 export class PostalCode {
   readonly value: string;
 
@@ -8,7 +10,7 @@ export class PostalCode {
 
   private validate(value: string): void {
     if (value.trim() === '') {
-      throw new Error('Postal code is required');
+      throw new DomainValidationException('Postal code is required');
     }
   }
 

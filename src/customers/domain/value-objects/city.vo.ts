@@ -1,3 +1,5 @@
+import { DomainValidationException } from '../exceptions/domain-validation.exception';
+
 export class City {
   private static readonly VALID_CITIES = [
     'Ciudad de México',
@@ -14,7 +16,7 @@ export class City {
 
   private validate(value: string): void {
     if (!City.VALID_CITIES.includes(value)) {
-      throw new Error(
+      throw new DomainValidationException(
         `Invalid city. Must be one of: ${City.VALID_CITIES.join(', ')}`,
       );
     }

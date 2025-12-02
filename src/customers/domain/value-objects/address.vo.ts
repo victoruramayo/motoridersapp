@@ -1,3 +1,5 @@
+import { DomainValidationException } from '../exceptions/domain-validation.exception';
+
 export class Address {
   readonly value: string;
 
@@ -8,7 +10,7 @@ export class Address {
 
   private validate(value: string): void {
     if (value.trim() === '') {
-      throw new Error('Address is required');
+      throw new DomainValidationException('Address is required');
     }
   }
 
