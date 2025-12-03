@@ -1,8 +1,18 @@
-import { Body, Controller, Get, Param, Post, Put } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Put,
+} from '@nestjs/common';
 import { GetAllCustomersUseCase } from '../../../application/use-cases/get-all-customers.use-case';
 import { GetCustomerByIdUseCase } from '../../../application/use-cases/get-customer-by-id.use-case';
 import { CreateCustomerUseCase } from '../../../application/use-cases/create-customer.use-case';
 import { UpdateCustomerUseCase } from '../../../application/use-cases/update-customer.use-case';
+import { DeleteCustomerUseCase } from '../../../application/use-cases/delete-customer.use-case';
+import { GrantCreditToCustomerUseCase } from '../../../application/use-cases/grant-credit-to-customer.use-case';
 import { CreateCustomerDto } from '../dtos/create-customer.dto';
 import { UpdateCustomerDto } from '../dtos/update-customer.dto';
 
@@ -13,6 +23,8 @@ export class CustomersController {
     private readonly getCustomerByIdUseCase: GetCustomerByIdUseCase,
     private readonly createCustomerUseCase: CreateCustomerUseCase,
     private readonly updateCustomerUseCase: UpdateCustomerUseCase,
+    private readonly deleteCustomerUseCase: DeleteCustomerUseCase,
+    private readonly grantCreditToCustomerUseCase: GrantCreditToCustomerUseCase,
   ) {}
 
   @Get()
@@ -43,6 +55,17 @@ export class CustomersController {
       id,
       ...updateCustomerDto,
     });
+    return customer.toPrimitives();
+  }
+
+  @Delete(':id')
+  async delete(@Param('id') id: string) {
+    return await this.deleteCustomerUseCase.execute(id);
+  }
+
+  @Post(':id/grant-credit')
+  async grantCredit(@Param('id') id: string) {
+    const customer = await this.grantCreditToCustomerUseCase.execute(id);
     return customer.toPrimitives();
   }
 }

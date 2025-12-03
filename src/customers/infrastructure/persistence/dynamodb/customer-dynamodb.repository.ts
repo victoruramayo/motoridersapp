@@ -5,6 +5,7 @@ import {
   ScanCommand,
   PutCommand,
   GetCommand,
+  DeleteCommand,
 } from '@aws-sdk/lib-dynamodb';
 import { CustomerRepository } from '../../../domain/repositories/customer.repository.interface';
 import { Customer } from '../../../domain/entities/customer.entity';
@@ -70,5 +71,17 @@ export class CustomerDynamoDBRepository implements CustomerRepository {
     );
 
     return customer;
+  }
+
+  async delete(id: string): Promise<boolean> {
+    const result = await this.docClient.send(
+      new DeleteCommand({
+        TableName: this.tableName,
+        Key: { id },
+        ReturnValues: 'ALL_OLD',
+      }),
+    );
+
+    return !!result.Attributes;
   }
 }
