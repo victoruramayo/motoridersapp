@@ -19,6 +19,7 @@ describe('GetAllCustomersUseCase', () => {
       findAll: jest.fn(),
       findById: jest.fn(),
       save: jest.fn(),
+      delete: jest.fn(),
     } as jest.Mocked<CustomerRepository>;
 
     useCase = new GetAllCustomersUseCase(mockRepository);

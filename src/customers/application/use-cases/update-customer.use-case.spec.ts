@@ -23,6 +23,7 @@ describe('UpdateCustomerUseCase', () => {
       save: jest
         .fn()
         .mockImplementation((customer) => Promise.resolve(customer)),
+      delete: jest.fn(),
     } as jest.Mocked<CustomerRepository>;
 
     mockGetCustomerByIdUseCase = {
