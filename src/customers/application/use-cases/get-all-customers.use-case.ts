@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { CustomerRepository } from '../../domain/repositories/customer.repository.interface';
 import { Customer } from '../../domain/entities/customer.entity';
+import { Criteria } from '../../../common/domain/criteria/criteria';
 
 @Injectable()
 export class GetAllCustomersUseCase {
@@ -9,7 +10,7 @@ export class GetAllCustomersUseCase {
     private readonly customerRepository: CustomerRepository,
   ) {}
 
-  async execute(): Promise<Customer[]> {
-    return this.customerRepository.findAll();
+  async execute(criteria?: Criteria): Promise<Customer[]> {
+    return this.customerRepository.findAll(criteria);
   }
 }

@@ -27,7 +27,9 @@ provider:
             - dynamodb:DeleteItem
             - dynamodb:Scan
             - dynamodb:Query
-          Resource: !GetAtt CustomersTable.Arn
+          Resource:
+            - !GetAtt CustomersTable.Arn
+            - !Sub '${CustomersTable.Arn}/index/*'
 
 functions:
   api:
@@ -47,9 +49,22 @@ resources:
         AttributeDefinitions:
           - AttributeName: id
             AttributeType: S
+          - AttributeName: creditStatus
+            AttributeType: S
+          - AttributeName: hasAvailableCreditByCustomer
+            AttributeType: S
         KeySchema:
           - AttributeName: id
             KeyType: HASH
+        GlobalSecondaryIndexes:
+          - IndexName: CustomersByCreditIndex
+            KeySchema:
+              - AttributeName: creditStatus
+                KeyType: HASH
+              - AttributeName: hasAvailableCreditByCustomer
+                KeyType: RANGE
+            Projection:
+              ProjectionType: ALL
 
 custom:
   serverless-offline:

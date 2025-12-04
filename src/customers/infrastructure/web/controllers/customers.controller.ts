@@ -6,6 +6,7 @@ import {
   Param,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 import { GetAllCustomersUseCase } from '../../../application/use-cases/get-all-customers.use-case';
 import { GetCustomerByIdUseCase } from '../../../application/use-cases/get-customer-by-id.use-case';
@@ -15,6 +16,8 @@ import { DeleteCustomerUseCase } from '../../../application/use-cases/delete-cus
 import { GrantCreditToCustomerUseCase } from '../../../application/use-cases/grant-credit-to-customer.use-case';
 import { CreateCustomerDto } from '../dtos/create-customer.dto';
 import { UpdateCustomerDto } from '../dtos/update-customer.dto';
+import { FindAllCustomersFiltersDto } from '../dtos/find-all-customers-filters.dto';
+import { Criteria } from '../../../../common/domain/criteria/criteria';
 
 @Controller('customers')
 export class CustomersController {
@@ -28,8 +31,10 @@ export class CustomersController {
   ) {}
 
   @Get()
-  async findAll() {
-    const customers = await this.getAllCustomersUseCase.execute();
+  async findAll(@Query() query: FindAllCustomersFiltersDto) {
+    const criteria = Criteria.fromValues(query.orderBy, query.orderType);
+
+    const customers = await this.getAllCustomersUseCase.execute(criteria);
     return customers.map((customer) => customer.toPrimitives());
   }
 
